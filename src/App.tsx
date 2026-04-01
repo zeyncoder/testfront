@@ -1,66 +1,52 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router";
-import SignIn from "./pages/AuthPages/SignIn";
-import SignUp from "./pages/AuthPages/SignUp";
-import NotFound from "./pages/OtherPage/NotFound";
-import UserProfiles from "./pages/UserProfiles";
-import Videos from "./pages/UiElements/Videos";
-import Images from "./pages/UiElements/Images";
-import Alerts from "./pages/UiElements/Alerts";
-import Badges from "./pages/UiElements/Badges";
-import Avatars from "./pages/UiElements/Avatars";
-import Buttons from "./pages/UiElements/Buttons";
-import LineChart from "./pages/Charts/LineChart";
-import BarChart from "./pages/Charts/BarChart";
-import Calendar from "./pages/Calendar";
-import BasicTables from "./pages/Tables/BasicTables";
-import FormElements from "./pages/Forms/FormElements";
-import Blank from "./pages/Blank";
-import AppLayout from "./layout/AppLayout";
-import { ScrollToTop } from "./components/common/ScrollToTop";
-import Home from "./pages/Dashboard/Home";
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'react-hot-toast';
 
-export default function App() {
-  return (
-    <>
-      <Router>
-        <ScrollToTop />
-        <Routes>
-          {/* Dashboard Layout */}
-          <Route element={<AppLayout />}>
-            <Route index path="/" element={<Home />} />
+import Login from './pages/admin/Login';
+import Dashboard from './pages/admin/Dashboard';
+import Requests from './pages/admin/Requests';
+import DemoRequests from './pages/admin/DemoRequests';
+import SolutionsAdmin from './pages/admin/SolutionsAdmin';
+import FeaturesAdmin from './pages/admin/FeaturesAdmin';
+import TestimonialsAdmin from './pages/admin/TestimonialsAdmin';   // ← Yeni əlavə
+import AdminLayout from './layouts/AdminLayout';
+import Home from './pages/public/Home';
 
-            {/* Others Page */}
-            <Route path="/profile" element={<UserProfiles />} />
-            <Route path="/calendar" element={<Calendar />} />
-            <Route path="/blank" element={<Blank />} />
+const queryClient = new QueryClient();
 
-            {/* Forms */}
-            <Route path="/form-elements" element={<FormElements />} />
+function App() {
+    const isAuthenticated = !!localStorage.getItem('accessToken');
 
-            {/* Tables */}
-            <Route path="/basic-tables" element={<BasicTables />} />
+    return (
+        <QueryClientProvider client={queryClient}>
+            <Router>
+                <Routes>
+                    {/* Public Landing Page */}
+                    <Route path="/" element={<Home />} />
 
-            {/* Ui Elements */}
-            <Route path="/alerts" element={<Alerts />} />
-            <Route path="/avatars" element={<Avatars />} />
-            <Route path="/badge" element={<Badges />} />
-            <Route path="/buttons" element={<Buttons />} />
-            <Route path="/images" element={<Images />} />
-            <Route path="/videos" element={<Videos />} />
+                    {/* Admin Login */}
+                    <Route path="/admin/login" element={<Login />} />
 
-            {/* Charts */}
-            <Route path="/line-chart" element={<LineChart />} />
-            <Route path="/bar-chart" element={<BarChart />} />
-          </Route>
+                    {/* Protected Admin Routes */}
+                    <Route
+                        path="/admin"
+                        element={isAuthenticated ? <AdminLayout /> : <Navigate to="/admin/login" replace />}
+                    >
+                        <Route path="dashboard" element={<Dashboard />} />
+                        <Route path="requests" element={<Requests />} />
+                        <Route path="demo-requests" element={<DemoRequests />} />
+                        <Route path="solutions" element={<SolutionsAdmin />} />
+                        <Route path="features" element={<FeaturesAdmin />} />
+                        <Route path="testimonials" element={<TestimonialsAdmin />} />   {/* ← Yeni əlavə edildi */}
+                    </Route>
 
-          {/* Auth Layout */}
-          <Route path="/signin" element={<SignIn />} />
-          <Route path="/signup" element={<SignUp />} />
-
-          {/* Fallback Route */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Router>
-    </>
-  );
+                    {/* Redirect */}
+                    <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                </Routes>
+            </Router>
+            <Toaster position="top-right" />
+        </QueryClientProvider>
+    );
 }
+
+export default App;
